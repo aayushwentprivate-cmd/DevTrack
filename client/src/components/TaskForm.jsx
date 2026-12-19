@@ -1,0 +1,8 @@
+import React,{ useState } from 'react';
+export default function TaskForm({ projects, onSubmit, onCancel }) {
+  const [form, setForm] = useState({ title: '', description: '', project: projects[0]?._id || '', priority: 'medium', dueDate: '' });
+  const [error, setError] = useState('');
+  const change = e => setForm({ ...form, [e.target.name]: e.target.value });
+  async function submit(e) { e.preventDefault(); if (form.title.trim().length < 2) return setError('Enter a title with at least 2 characters.'); if (!form.project) return setError('Create a project first.'); try { await onSubmit(form); } catch (err) { setError(err.message); } }
+  return <form onSubmit={submit} className="form"><label>Task title<input autoFocus name="title" value={form.title} onChange={change} placeholder="e.g. Design onboarding flow" maxLength="120" required /></label><label>Description<textarea name="description" value={form.description} onChange={change} placeholder="Add a few details..." rows="3" /></label><div className="form-grid"><label>Project<select name="project" value={form.project} onChange={change} required>{projects.map(p => <option key={p._id} value={p._id}>{p.name}</option>)}</select></label><label>Priority<select name="priority" value={form.priority} onChange={change}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label></div><label>Due date<input type="date" name="dueDate" value={form.dueDate} onChange={change} /></label>{error && <p className="form-error">{error}</p>}<div className="form-actions"><button type="button" className="btn btn-ghost" onClick={onCancel}>Cancel</button><button className="btn btn-primary">Create task</button></div></form>;
+}
