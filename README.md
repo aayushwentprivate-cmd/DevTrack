@@ -1,200 +1,227 @@
 # DevTrack — Project & Task Management
 
-A full-stack project and task management workspace built for the Frigga Cloud Labs Software Developer Intern practical assessment. DevTrack helps an individual or small team organize projects, prioritize work, track task progress and review a simple productivity dashboard.
+**A full-stack MERN application for organizing projects and tracking tasks.**
 
-> **Important:** This repository is a runnable starter implementation. Before submitting, install and run it locally, verify the flows against your own MongoDB database, capture genuine screenshots, push it to a public GitHub repository, and complete the Code0 activity log with your real usage. Do not claim Code0 actions you did not perform.
+DevTrack is a project and task management workspace developed for the Frigga Cloud Labs Software Developer Intern practical assessment. It helps individuals and small teams organize projects, prioritize tasks, monitor progress, and review productivity through a dashboard.
+
+**Repository:** https://github.com/aayushwentprivate-cmd/DevTrack
 
 ## Features
 
-- Dashboard with project count, task totals, completion percentage and status breakdown.
-- Create and delete projects; project deletion also removes its tasks.
-- Create tasks with description, project, priority and optional due date.
-- Update task status inline (To do, In progress, Completed).
-- Delete tasks with confirmation.
-- Search tasks and filter by project, status and priority.
-- MongoDB persistence using Mongoose models and indexes.
-- REST API with request validation through Mongoose, centralized JSON errors, CORS, Helmet and rate limiting.
-- Responsive React interface with loading, empty, error and success states.
+- **Dashboard:** View total projects, total tasks, in-progress tasks, completed tasks, and completion percentage.
+- **Project management:** Create and delete projects.
+- **Task management:** Create, update, and delete tasks.
+- **Task priorities:** Categorize tasks as low, medium, or high priority.
+- **Status tracking:** Track tasks as To do, In progress, or Completed.
+- **Due dates:** Assign optional due dates to tasks.
+- **Search and filters:** Search tasks and filter by project, status, and priority.
+- **Persistent storage:** Store projects and tasks in MongoDB.
+- **Error handling:** Provide API error responses and frontend loading, empty, and error states.
 
-## Technology
+## Technology Stack
 
-| Layer | Technology |
+| Layer | Technologies |
 |---|---|
-| Frontend | React 18, Vite, Lucide React, CSS |
+| Frontend | React 18, Vite, JavaScript, CSS, Lucide React |
 | Backend | Node.js, Express.js |
 | Database | MongoDB, Mongoose |
-| Quality | Node test runner, HTTP integration tests, ESLint-ready modular structure |
+| API | REST API, JSON |
+| Testing | Node.js test runner and HTTP integration tests |
+| Version Control | Git and GitHub |
 
-## Architecture
+## Application Architecture
 
 ```text
-Browser (React + Vite :5173)
-       | fetch / REST JSON
+React Frontend (Vite)
+       |
+       | HTTP Requests
        v
-Express API (:5000)
-  |-- /api/projects  -> Project controller -> Project model
-  |-- /api/tasks     -> Task controller    -> Task model
-  |-- /api/tasks/dashboard -> aggregation queries
+Express.js REST API
+       |
+       | Routes and Controllers
+       v
+Mongoose Models
        |
        v
-MongoDB database: devtrack
+MongoDB Database
 ```
 
-The frontend is split into pages, reusable components and an API service. The backend separates database configuration, Mongoose models, route definitions, controllers, async handling and centralized error middleware.
+The frontend is organized into pages, reusable components, and API services. The backend separates routes, controllers, database models, middleware, and configuration.
 
-## Prerequisites
+## Getting Started
 
-- Node.js 20 or later (Node 18.18+ should also work)
+### Prerequisites
+
+Install the following before running the application:
+
+- Node.js 18.18 or later
 - npm
-- MongoDB Community Server running locally, or a MongoDB Atlas connection string
-- Git (for GitHub submission)
+- MongoDB local installation or MongoDB Atlas account
+- Git
 
-## Installation and run
-
-1. Clone the repository and enter the project directory:
-
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/devtrack-mern.git
-   cd devtrack-mern
-   ```
-
-2. Configure the backend environment:
-
-   ```bash
-   cp server/.env.example server/.env
-   ```
-
-   Edit `server/.env` and set `MONGODB_URI`. For local MongoDB, the example URI is ready to use. For Atlas, use your own connection string and ensure your IP/network access is configured. Never commit `.env`.
-
-3. Install dependencies:
-
-   ```bash
-   npm install
-   npm run install:all
-   ```
-
-4. Start the API and React development server from the root folder:
-
-   ```bash
-   npm run dev
-   ```
-
-   - Frontend: http://localhost:5173
-   - API: http://localhost:5000
-   - Health check: http://localhost:5000/api/health
-
-5. To stop the application, press `Ctrl+C` in the terminal.
-
-### Run separately
+### 1. Clone the repository
 
 ```bash
-npm run dev --prefix server
-npm run dev --prefix client
+git clone https://github.com/aayushwentprivate-cmd/DevTrack.git
+cd DevTrack
 ```
 
-### Production frontend build
+### 2. Configure environment variables
+
+Create a `.env` file inside the `server` directory using the example file:
+
+```bash
+cp server/.env.example server/.env
+```
+
+On Windows PowerShell, you can also run:
+
+```powershell
+Copy-Item server/.env.example server/.env
+```
+
+Configure the required values in `server/.env`. For example:
+
+```env
+PORT=5000
+MONGODB_URI=your_mongodb_connection_string
+NODE_ENV=development
+```
+
+Use your own MongoDB connection string. Do not commit or publish your `.env` file or database credentials.
+
+### 3. Install dependencies
+
+From the project root:
+
+```bash
+npm install
+npm run install:all
+```
+
+### 4. Start the application
+
+```bash
+npm run dev
+```
+
+The application runs locally at:
+
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| Backend API | http://localhost:5000 |
+| API Health Check | http://localhost:5000/api/health |
+
+The health endpoint should return a successful response when the backend is running.
+
+### 5. Build the frontend
 
 ```bash
 npm run build
 ```
 
-The generated static frontend is in `client/dist`. Deploy the frontend and backend separately, configure `VITE_API_URL` at frontend build time to the deployed API base URL (including `/api`), and set `CLIENT_URL` on the backend to the deployed frontend origin.
+## API Overview
 
-## API reference
+Base URL:
 
-Base URL: `http://localhost:5000/api`
+```text
+http://localhost:5000/api
+```
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/health` | API health check |
-| GET | `/projects` | List active projects with task counts |
-| POST | `/projects` | Create a project (`name`, optional `description`, `color`) |
-| PATCH | `/projects/:id` | Update project fields |
-| DELETE | `/projects/:id` | Delete project and its tasks |
-| GET | `/tasks` | List tasks; optional `project`, `status`, `priority`, `search` query parameters |
-| POST | `/tasks` | Create task (`title`, `project`, optional description/status/priority/dueDate) |
-| PATCH | `/tasks/:id` | Update task fields |
+| GET | `/health` | Check API health |
+| GET | `/projects` | Retrieve projects |
+| POST | `/projects` | Create a project |
+| PATCH | `/projects/:id` | Update a project |
+| DELETE | `/projects/:id` | Delete a project |
+| GET | `/tasks` | Retrieve tasks |
+| POST | `/tasks` | Create a task |
+| PATCH | `/tasks/:id` | Update a task |
 | DELETE | `/tasks/:id` | Delete a task |
-| GET | `/tasks/dashboard` | Aggregated dashboard statistics and upcoming tasks |
+| GET | `/tasks/dashboard` | Retrieve dashboard statistics |
 
-Successful responses use `{ "success": true, "data": ... }`. Errors use `{ "success": false, "message": "..." }`.
+The task listing endpoint supports filtering and searching through query parameters such as project, status, priority, and search.
 
-### Example requests
+## Testing
 
-Create a project:
-
-```bash
-curl -X POST http://localhost:5000/api/projects \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Website refresh","description":"Plan the new company website"}'
-```
-
-Create a task (replace `PROJECT_ID` with the returned project `_id`):
-
-```bash
-curl -X POST http://localhost:5000/api/tasks \
-  -H "Content-Type: application/json" \
-  -d '{"title":"Build landing page","project":"PROJECT_ID","priority":"high"}'
-```
-
-## Testing and verification
-
-Run the backend HTTP integration tests:
+Run the backend test suite from the project root:
 
 ```bash
 npm test
 ```
 
-The tests cover the API health response and JSON 404 handling. Also complete this manual smoke-test checklist against your running MongoDB instance:
+Also verify the main application workflows manually:
 
-- [ ] Health endpoint returns HTTP 200.
-- [ ] Create a project; refresh the page and confirm it persists.
-- [ ] Create tasks with different priorities and due dates.
-- [ ] Change a task from To do to In progress and Completed.
-- [ ] Search by task title and filter by status, priority and project.
-- [ ] Delete a task and verify it disappears.
-- [ ] Delete a project and verify its tasks are removed.
-- [ ] Submit an invalid/unknown API route and confirm a JSON error response.
-- [ ] Stop MongoDB/API and confirm the frontend shows a useful connection error.
+- [ ] API health check responds successfully.
+- [ ] Create a project.
+- [ ] Create a task under a project.
+- [ ] Change a task's status.
+- [ ] Search and filter tasks.
+- [ ] Delete a task.
+- [ ] Delete a project and verify its associated tasks are removed.
+- [ ] Refresh the application and verify data persistence.
+- [ ] Check the frontend's behavior when the API is unavailable.
 
-## Screenshots / demonstration
+Only mark tests as completed after personally verifying them.
 
-Capture screenshots from your own running application and add them under `docs/screenshots/` before submission. Suggested captures:
+## Screenshots
 
-1. `dashboard.png` — dashboard with a few projects and tasks.
-2. `task-management.png` — task list with filters and multiple statuses.
-3. `create-task.png` — create-task dialog.
+Add genuine screenshots of the running application in `docs/screenshots/` and include them here.
 
-A short screen recording (60–90 seconds) can demonstrate creating a project, adding a task, changing its status, filtering and deleting a task. Do not submit mock or generated screenshots as proof of a working application.
+Suggested screenshots:
 
-## Code0 AI development experience
+| Screenshot | What it demonstrates |
+|---|---|
+| `dashboard.png` | Dashboard and project/task statistics |
+| `projects.png` | Project management |
+| `task-management.png` | Task cards, priorities, and status tracking |
+| `create-task.png` | Task creation form |
 
-The assessment specifically requires use of the **Code0 VS Code extension**. Install it from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=frigga.code0), open this repository in VS Code and use it during your own development. The table below is a log template, not a claim that these actions have already been performed. Replace each row with the exact prompt/action you actually used and the checks you personally carried out.
+Example Markdown:
 
-| Activity | What to ask Code0 to help with | What you must independently verify | Outcome to record |
-|---|---|---|---|
-| 1. Understand architecture | Explain the request flow from React API service to Express route, controller and Mongoose model. | Trace one real request through the files; confirm endpoint and response shape. | Add the actual explanation/changes Code0 provided. |
-| 2. API implementation | Review or help implement task creation and status-update endpoints with validation. | Test valid and invalid payloads; inspect MongoDB documents and HTTP status codes. | Record the verified endpoint behavior. |
-| 3. Frontend integration | Help connect the task form and task cards to the REST API. | Create a task in the browser, refresh and verify persistence; inspect browser console/network. | Record the actual UI behavior and any fixes. |
-| 4. Debugging | Ask Code0 to diagnose a bug you encounter while running the app. | Reproduce before/after; inspect the diff and run the relevant test or manual workflow. | Record the real bug and verified fix. |
-| 5. Refactoring/testing | Ask for a review of error handling or test coverage. | Run `npm test`, review changed files and verify behavior manually. | Record tests run and results. |
+```markdown
+![DevTrack Dashboard](docs/screenshots/dashboard.png)
+```
 
-**Suggested reflection:** Explain one Code0 suggestion you accepted, one suggestion you changed or rejected, and why. Be ready to explain every route, schema, state update and database operation in an interview. Do not invent tool usage or test results.
+## Code0 Development Experience
 
-## Known limitations and next steps
+The practical assessment requires the use of the Code0 VS Code extension.
 
-- This assessment version has no authentication or role-based access; it is intended as a single-workspace demo, not a multi-tenant production service.
-- Tasks are limited to the first 250 matching records in the API; pagination would be the next scalability improvement.
-- No automated browser/E2E test suite is included. Add Playwright or Cypress if time permits.
-- Project creation currently uses a simple browser prompt; a dedicated project form would improve UX.
-- Add authorization, audit history, pagination, deployment secrets management and stronger integration tests before production use.
+Document **3–5 genuine activities** performed with Code0. For each activity, record:
 
-## Submission checklist
+1. The prompt or task given to Code0.
+2. The files or areas it reviewed or modified.
+3. Whether its suggestion was accepted, changed, or rejected.
+4. How the result was independently verified.
 
-- [ ] Install and run the app successfully on your machine.
-- [ ] Run tests and complete the manual smoke tests.
-- [ ] Use Code0 and replace the activity log with truthful details.
-- [ ] Capture genuine screenshots or a demo recording.
-- [ ] Create a **public** GitHub repository and push the project (excluding `.env` and `node_modules`).
-- [ ] Confirm the README clone/setup instructions work from a clean directory.
-- [ ] Send the repository URL and optional demo link to the recruiter before the 72-hour deadline.
+Do not claim that Code0 modified files or completed tests unless that actually happened. Include a short reflection on what you learned from using the tool.
+
+## Limitations and Future Improvements
+
+Potential improvements for a future version include:
+
+- User authentication and role-based access.
+- Pagination for large task lists.
+- Automated frontend end-to-end tests.
+- Dedicated project editing forms.
+- Task activity history and notifications.
+- Deployment with production environment configuration.
+
+## Security Notes
+
+- Database credentials are stored in environment variables.
+- `.env` files and `node_modules` should not be committed.
+- Configure MongoDB network access carefully.
+- Use separate production credentials and environment variables when deploying.
+
+## Author
+
+**Ayush Joshi**
+
+GitHub: https://github.com/aayushwentprivate-cmd
+
+---
+
+Developed as part of the **Frigga Cloud Labs Software Developer Intern Practical Assessment**.
